@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
 import axios from 'axios';
-import { pipeline } from 'stream/promises';
+import type { Readable } from 'stream';
 import * as tar from 'tar';
 
 export interface GitHubConfig {
@@ -49,12 +49,11 @@ async function downloadRepositoryArchive(
  * GitHub wraps the repository in one `<owner>-<repo>-<sha>/` directory, which is stripped.
  */
 export async function extractTarball(
-  archive: NodeJS.ReadableStream,
+  archive: Readable,
   targetPath: string
 ): Promise<void> {
   try {
-    // tar rejects absolute and `..` entry paths by default (preservePaths: false)
-    await pipeline(archive, tar.x({ cwd: targetPath, strip: 1 }));
+    await tar.x({ input: archive, cwd: targetPath, strip: 1 });
   } catch (error) {
     const extractError = error as Error;
     console.error(`Failed to extract repository archive:`, extractError);
