@@ -53,6 +53,7 @@ export async function extractTarball(
   targetPath: string
 ): Promise<void> {
   try {
+    // tar rejects absolute and `..` entry paths by default (preservePaths: false)
     await tar.x({ input: archive, cwd: targetPath, strip: 1 });
   } catch (error) {
     const extractError = error as Error;
